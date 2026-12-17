@@ -1,0 +1,17 @@
+{
+  "name": "ju06a-editor-lite",
+  "productName": "JU-06A Editor Lite",
+  "version": "0.1.2",
+  "description": "Éditeur de patchs et contrôleur MIDI pour le Roland JU-06A (import/écriture via la sauvegarde USB du synthé)",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tools/selftest.js",
+    "build:win": "python3 build_win.py"
+  },
+  "devDependencies": {
+    "electron": "33.4.5",
+    "electron-packager": "17.1.2"
+  }
+}
