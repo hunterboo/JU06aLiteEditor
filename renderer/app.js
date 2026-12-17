@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.1.2';
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const { PARAMS } = JU;
@@ -8,8 +8,8 @@ const SECS = ['LFO', 'DCO', 'Filter', 'Env', 'FX', 'Play'];
 // ---------------------------------------------------------------- donnees
 // patches[n] (n = 1..128 = numero du fichier JU06A_PATCHn.PRM de la sauvegarde USB) = { name, v:{CLE:valeur} }
 // orig[n] = version connue du synthe (a l'import, puis apres une ecriture) : un patch different de orig est « modifie ».
-// Le synthe n'indique pas son moteur (bouton [60/106]) : store.engine le precise ; store.firstHalf = moteur des fichiers 1-64 (hypothese a valider).
-const store = { engine: '106', firstHalf: '106', patches: {}, orig: {}, files: {}, imported: null };
+// Le synthe n'indique pas son moteur (bouton [60/106]) : store.engine le precise ; store.firstHalf = moteur des fichiers 1-64 (CONFIRME par l'utilisateur : fichiers 1-64 = JUNO-60, 65-128 = JUNO-106).
+const store = { engine: '106', firstHalf: '60', patches: {}, orig: {}, files: {}, imported: null };
 let sel = 1, filter = '', bufSel = null, lastSent = {}, midi = { inp: null, out: null };
 const patchOf = n => store.patches[n];
 const isMod = n => { const a = store.patches[n], o = store.orig[n]; return !!(a && o && !Codec.same(a, o)); };
@@ -25,7 +25,7 @@ function storeJson() {
   return JSON.stringify({ version: 1, engine: store.engine, firstHalf: store.firstHalf, imported: store.imported, count: Object.keys(patches).length, patches, synth, files: store.files }, null, 1);
 }
 function loadStoreJson(text) {
-  const j = JSON.parse(text); store.engine = j.engine === '60' ? '60' : '106'; store.firstHalf = j.firstHalf === '60' ? '60' : '106'; store.imported = j.imported || null;
+  const j = JSON.parse(text); store.engine = j.engine === '60' ? '60' : '106'; store.firstHalf = j.firstHalf === '106' ? '106' : '60'; store.imported = j.imported || null;
   store.patches = {}; store.orig = {}; store.files = j.files || {};
   for (const [n, p] of Object.entries(j.patches || {})) { store.patches[n] = Codec.clone(p); store.orig[n] = j.synth && j.synth[n] ? Codec.clone(j.synth[n]) : Codec.clone(p); }
   return Object.keys(store.patches).length;

@@ -57,6 +57,6 @@ call('engine', 1); ctx.out = []; call('msg_int', 0xC0); call('msg_int', 10); /ab
 // JSON absent
 sandbox.__json = null; call('msg_int', 0xC0); call('msg_int', 4);
 // firstHalf = 60 : moteur 60 -> fichiers 1-64
-sandbox.__json = { engine: '60', firstHalf: '60', imported: null, patches: { 5: P5, 69: P69 } };
+sandbox.__json = { engine: '60', imported: null, patches: { 5: P5, 69: P69 } };
 call('load'); call('engine', 0); ctx.sets = {}; call('msg_int', 0xC0); call('msg_int', 4); check(P5, 'firstHalf 60, moteur 60 -> fichier 5');
 console.log(bad ? `${bad} ECHEC(S)` : 'TOUT OK'); process.exit(bad ? 1 : 0);

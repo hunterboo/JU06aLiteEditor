@@ -62,9 +62,9 @@ function setCtl(name, v) {
 }
 function show(slot) {
     if (!dict) { return; }
-    var eng = currentEngine(), first = "106", t = null;
+    var eng = currentEngine(), first = "60", t = null;
     try { t = dict.get("firstHalf"); } catch (e) { t = null; }
-    if (String(t) === "60") first = "60";
+    if (String(t) === "106") first = "106";
     var file = (eng === first ? 0 : 64) + slot + 1, key = String(file), nm = null;
     try { nm = dict.get("patches::" + key + "::name"); } catch (e) { nm = null; }
     var head = "JUNO-" + eng + "  #" + (slot + 1);

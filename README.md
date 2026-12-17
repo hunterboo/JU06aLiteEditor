@@ -15,7 +15,7 @@ Les fichiers sont du texte (`CUTOFF (207);`, valeurs 0–255, nom sur 16 caract�
 ## Fonctions
 
 - Import du dossier BACKUP ; copie de sécurité intacte dans `%APPDATA%\JU-06A Editor Lite\backups\`.
-- **Sélecteur de moteur JUNO-60 / JUNO-106** : le synthé n'indique pas son moteur (bouton [60/106]). Les 128 patchs sont 64 par moteur ; l'éditeur affiche les 64 du moteur choisi. La correspondance fichiers 1-64 / 65-128 ↔ moteur est une **hypothèse à valider** (réglable).
+- **Sélecteur de moteur JUNO-60 / JUNO-106** : le synthé n'indique pas son moteur (bouton [60/106]). Les 128 patchs sont 64 par moteur ; l'éditeur affiche les 64 du moteur choisi. La correspondance fichiers 1-64 / 65-128 ↔ moteur est **confirmée par l'utilisateur** : fichiers 1–64 = JUNO-60, 65–128 = JUNO-106 (réglable).
 - Édition des 36 paramètres et du nom ; état « modifié » (●) par rapport à la version connue du synthé ; « Annuler les modifications ».
 - **Édition directe** en CC (le tableau MIDI de Roland donne un CC par paramètre, résolution 7 bits) ; **Renvoyer au synthé** envoie les 36 CC du patch affiché dans le patch en cours ; suivi du Program Change et des potards du synthé.
 - **Enregistrer les patchs modifiés** : écrit les fichiers dans le dossier `RESTORE` du disque du synthé (synthé en mode disque), puis il faut éjecter le disque et appuyer sur ARPEGGIO [ON/OFF]. Par défaut restauration complète (format de la sauvegarde) ; la restauration partielle est une option non testée.
