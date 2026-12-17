@@ -41,13 +41,18 @@ const mid = P.boxes.find(b => b.box.maxclass === 'newobj' && b.box.text === 'mid
 if (!eng || JSON.stringify(eng.saved_attribute_attributes.valueof.parameter_enum) !== '["60","106"]') throw new Error('selecteur 60/106 introuvable');
 const ids = P.boxes.map(b => +b.box.id.replace('obj-', '')).filter(Number.isFinite); let nid = Math.max(...ids) + 1; const newId = () => 'obj-' + (nid++);
 
+// ---- mise en page : le groupe LFO Waveform / Assign / LFO Trigger / Chorus descend (DY) pour laisser une zone libre en haut a droite (numero + nom du patch)
+const DY = 24, MOVED = [];
+for (const b of P.boxes) { const x = b.box; if (!x.presentation || !x.presentation_rect || x.maxclass === 'panel' || x === eng) continue; const r = x.presentation_rect;
+  if (r[0] >= 1279 && r[0] < 1432 && r[1] >= 20 && r[1] < 130) { r[1] += DY; MOVED.push(x.id); } }
+if (MOVED.length !== 7) throw new Error('objets deplaces : ' + MOVED.length + ' (7 attendus)');
 const code = fs.readFileSync(path.join(__dirname, 'max_device.tpl.js'), 'utf-8').replace('__MAP__', JSON.stringify(MAPJ)).replace('__BUILD__', 'build ' + new Date().toISOString().slice(5, 16).replace('T', ' '));
 new Function('inlets', 'outlets', 'outlet', 'Dict', 'Task', code.replace(/^inlets = 1;\noutlets = 1;/m, ''));
 const vm = newId(), lb = newId(), cm = newId(), pp = newId();
 P.boxes.push({ box: { id: vm, maxclass: 'v8.codebox', filename: '', numinlets: 1, numoutlets: 1, outlettype: [''], fontname: 'Arial Bold', fontsize: 10, patching_rect: [1000, 600, 420, 130], code } });
 P.boxes.push({ box: { id: lb, maxclass: 'newobj', text: 'loadbang', numinlets: 1, numoutlets: 1, outlettype: ['bang'], fontname: 'Arial Bold', fontsize: 10, patching_rect: [1000, 560, 60, 20] } });
 P.boxes.push({ box: { id: pp, maxclass: 'newobj', text: 'prepend engine', numinlets: 1, numoutlets: 1, outlettype: [''], fontname: 'Arial Bold', fontsize: 10, patching_rect: [1100, 560, 90, 20] } });
-P.boxes.push({ box: { id: cm, maxclass: 'comment', varname: 'dumpinfo', numinlets: 1, numoutlets: 0, fontname: 'Arial', fontsize: 8, text: 'JSON : —', textcolor: [1, 0.85, 0.5, 1], patching_rect: [1000, 740, 120, 30], presentation: 1, presentation_rect: [1299, 116, 132, 22] } });
+P.boxes.push({ box: { id: cm, maxclass: 'comment', varname: 'dumpinfo', numinlets: 1, numoutlets: 0, fontname: 'Arial', fontsize: 10, text: 'JSON : —', textcolor: [1, 1, 1, 1], patching_rect: [1000, 740, 120, 30], presentation: 1, presentation_rect: [1282, 3, 150, 43] } });
 const link = (s, so, d, di) => P.lines.push({ patchline: { destination: [d, di], source: [s, so] } });
 link(mid.id, 0, vm, 0); link(lb, 0, vm, 0); link(eng.id, 0, pp, 0); link(pp, 0, vm, 0); link(vm, 0, cm, 0);
 

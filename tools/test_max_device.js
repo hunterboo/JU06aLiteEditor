@@ -7,12 +7,15 @@ let bad = 0; const ko = m => { bad++; console.log('KO  ' + m); }, ok = m => cons
 const readPatcher = f => { const b = fs.readFileSync(f); let pos = 12; while (pos < b.length) { const t = b.toString('latin1', pos, pos + 4), n = b.readUInt32LE(pos + 4); if (t === 'ptch') { if (pos + 8 + n !== b.length) throw new Error('ptch pas en fin de fichier'); return JSON.parse(b.toString('utf-8', pos + 8, pos + 8 + n).replace(/\0+$/, '')).patcher; } pos += 8 + n; } throw new Error('ptch'); };
 const base = readPatcher(path.join(__dirname, '..', 'max-device', 'base', 'JU06A_base.amxd')), out = readPatcher(process.argv[2]);
 const added = out.boxes.length - base.boxes.length; added === 4 ? ok('4 objets ajoutes (v8, loadbang, prepend, commentaire)') : ko('objets ajoutes : ' + added);
-try { base.boxes.forEach((b, i) => assert.deepStrictEqual(out.boxes[i], b)); ok(`${base.boxes.length} objets d'origine strictement inchanges`); } catch (e) { ko('objet d\'origine modifie'); }
+let moved = 0;
+try { base.boxes.forEach((b, i) => { const o = JSON.parse(JSON.stringify(out.boxes[i])); const r0 = b.box.presentation_rect, r1 = o.box.presentation_rect;
+  if (r0 && JSON.stringify(r0) !== JSON.stringify(r1)) { moved++; assert.strictEqual(r1[1], r0[1] + 24); assert.deepStrictEqual([r1[0], r1[2], r1[3]], [r0[0], r0[2], r0[3]]); o.box.presentation_rect = r0; }
+  assert.deepStrictEqual(o, b); }); ok(`${base.boxes.length} objets d'origine inchanges, sauf ${moved} deplaces de 24 px vers le bas (presentation_rect uniquement)`); if (moved !== 7) ko('7 deplacements attendus'); } catch (e) { ko('objet d\'origine modifie : ' + e.message.slice(0, 120)); }
 try { base.lines.forEach((l, i) => assert.deepStrictEqual(out.lines[i], l)); ok(`${base.lines.length} liaisons d'origine inchangees (+${out.lines.length - base.lines.length})`); } catch (e) { ko('liaison modifiee'); }
 const box = out.boxes.map(b => b.box), v8 = box.find(b => b.maxclass === 'v8.codebox'), byVar = Object.fromEntries(box.filter(b => b.varname).map(b => [b.varname, b]));
 // le commentaire ajoute ne chevauche aucun objet de la presentation d'origine
 const cm = box.find(b => b.varname === 'dumpinfo').presentation_rect;
-const clash = base.boxes.map(b => b.box).filter(b => b.presentation && b.presentation_rect && b.maxclass !== 'panel').filter(b => { const r = b.presentation_rect; return !(cm[0] + cm[2] <= r[0] || r[0] + r[2] <= cm[0] || cm[1] + cm[3] <= r[1] || r[1] + r[3] <= cm[1]); });
+const clash = out.boxes.map(b => b.box).filter(b => b.varname !== 'dumpinfo').filter(b => b.presentation && b.presentation_rect && b.maxclass !== 'panel').filter(b => { const r = b.presentation_rect; return !(cm[0] + cm[2] <= r[0] || r[0] + r[2] <= cm[0] || cm[1] + cm[3] <= r[1] || r[1] + r[3] <= cm[1]); });
 clash.length === 0 ? ok('commentaire sans chevauchement') : ko('chevauchement : ' + clash.map(b => b.varname || b.id).join(','));
 const ctx = { out: [], sets: {} };
 const sandbox = {
@@ -45,7 +48,7 @@ const check = (pt, label) => {
 call('loadbang'); ctx.sets = {};
 call('msg_int', 0xC0); call('msg_int', 4);                                    // PC 4 -> moteur du JSON (106) + firstHalf 106 -> fichier 5
 check(P5, 'moteur JSON 106, PC 4');
-let lab = ctx.out.filter(o => o[0] === 0).map(o => o[2]).pop(); /^JUNO-106 {2}#5 {2}Patch cinq\nBackup importé le 0?2\/12\/26$/.test(lab) ? ok('commentaire : ' + JSON.stringify(lab)) : ko('commentaire : ' + JSON.stringify(lab));
+let lab = ctx.out.filter(o => o[0] === 0).map(o => o[2]).pop(); /^JUNO-106 {2}#5\nPatch cinq\nBackup importé le 0?2\/12\/26$/.test(lab) ? ok('commentaire : ' + JSON.stringify(lab)) : ko('commentaire : ' + JSON.stringify(lab));
 ctx.sets = {}; call('engine', 0);                                              // selecteur 60 -> fichier 69 (2e moitie), re-affiche le patch courant
 check(P69, 'selecteur 60 (re-affichage automatique)');
 ctx.sets = {}; call('engine', 1); check(P5, 'selecteur 106');

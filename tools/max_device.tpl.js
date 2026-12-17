@@ -77,7 +77,7 @@ function show(slot) {
         else if (m.t === "m") v = m.x[Math.max(0, Math.min(m.x.length - 1, v))];
         setCtl(m.o, v);
     }
-    label(head + "  " + nm, dumpLabel());
+    label(head + "\n" + nm, dumpLabel());
 }
 function init() { if (inited) return; inited = true; if (load()) label("JSON chargé", dumpLabel()); }
 function loadbang() { var t = new Task(init, this); t.schedule(800); }
