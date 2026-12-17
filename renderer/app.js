@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = '0.1';
+const APP_VERSION = '0.1.1';
 const $ = s => document.querySelector(s);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const { PARAMS } = JU;

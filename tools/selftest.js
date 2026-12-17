@@ -5,7 +5,7 @@ global.window = undefined;
 require('../renderer/params.js'); require('../renderer/codec.js');
 const { PARAMS } = globalThis.JU, C = globalThis.Codec;
 let bad = 0; const fail = m => { bad++; console.log('KO  ' + m); };
-for (const p of PARAMS) for (let v = p.lo; v <= p.hi; v++) { const r = C.fromCC(p, C.toCC(p, v)); if (p.hi < 15 || p.hi === 255 ? r !== v && p.hi < 15 : Math.abs(r - v) > 1) fail(`CC ${p.id} ${v} -> ${r}`); }
+for (const p of PARAMS) for (let v = p.lo; v <= p.hi; v++) { const cc = C.toCC(p, v), r = C.fromCC(p, cc); if (cc < 0 || cc > 127 || (p.hi === 255 ? Math.abs(r - v) > 2 : r !== v)) fail(`CC ${p.id} ${v} -> ${cc} -> ${r}`); }
 const dir = process.argv[2];
 if (dir) {
   let n = 0;

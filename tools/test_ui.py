@@ -51,8 +51,8 @@ with sync_playwright() as p:
     chk('edition : 1 patch modifie, bouton (1)', E("modifiedList().length") == 1 and '(1)' in E("document.querySelector('#btnStore').textContent"))
     o = E("window.__out"); chk('1re edition : 36 CC (patch complet dans le tampon)', len(o) == 36 and all(m[0] == 0xB0 for m in o))
     E("window.__out.length=0; setValue(JU.byId['cutoff'],255)"); chk('edition suivante : CC 74 = 127', E("window.__out") == [[0xB0, 74, 127]])
-    E("window.__out.length=0; setValue(JU.byId['dly-time'],15)"); chk('delay time 15 -> CC 82 = 127', E("window.__out") == [[0xB0, 82, 127]])
-    E("window.__out.length=0; setValue(JU.byId['sqr'],1-patchOf(sel).v['SQR SW'])"); o = E("window.__out"); chk('switch -> 0 ou 127', o[0][1] == 16 and o[0][2] in (0, 127))
+    E("window.__out.length=0; setValue(JU.byId['dly-time'],15)"); chk('delay time 15 -> CC 82 = 15 (valeur brute)', E("window.__out") == [[0xB0, 82, 15]])
+    E("window.__out.length=0; setValue(JU.byId['sqr'],1-patchOf(sel).v['SQR SW'])"); o = E("window.__out"); chk('switch -> CC 16 = 0 ou 1 (valeur brute)', o[0][1] == 16 and o[0][2] in (0, 1))
     E("window.__out.length=0; document.querySelector('#btnResend').click()"); chk('Renvoyer au synthe : 36 CC', len(E("window.__out")) == 36)
     # reception
     pg.wait_for_timeout(350); E("window.__out.length=0; window.__inp.onmidimessage({data:Uint8Array.of(0xB0,74,64)})")

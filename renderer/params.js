@@ -1,21 +1,21 @@
 'use strict';
 /* JU-06A : les 36 parametres d'un patch, dans l'ordre des fichiers JU06A_PATCHn.PRM de la sauvegarde USB (valeurs 0-255 ou petites plages).
    key : nom dans le fichier .PRM ; cc : numero de CC du tableau MIDI Roland (emis et recu) ; lab : libelles (valeurs a partir de 0) ;
-   q : 1 = libelles / echelle CC a valider sur le synthe. */
+   q : 1 = libelles a valider sur le synthe. Libelles et echelle des CC confirmes par le device Max de l'utilisateur (JU06A_1.0.amxd : CC 12, 15, 21, 25, 29, 86, 93 ; valeurs de CC brutes pour les petites plages). */
 (function (root) {
   const onoff = ['OFF', 'ON'];
   const P = [
     // ---- LFO
     { id: 'lfo-rate', key: 'LFO RATE', name: 'LFO Rate', sec: 'LFO', hi: 255, cc: 3 },
     { id: 'lfo-delay', key: 'LFO DELAY TIME', name: 'LFO Delay Time', sec: 'LFO', hi: 255, cc: 9 },
-    { id: 'lfo-wave', key: 'LFO WAVE', name: 'LFO Waveform', sec: 'LFO', hi: 6, cc: 29, q: 1, lab: ['Tri', 'Sqr', 'SA1', 'SA2', 'Sin', 'rd1', 'rd2'] },
+    { id: 'lfo-wave', key: 'LFO WAVE', name: 'LFO Waveform', sec: 'LFO', hi: 6, cc: 29, lab: ['Tri', 'Sqr', 'SA1', 'SA2', 'Sin', 'rd1', 'rd2'] },
     { id: 'lfo-trig', key: 'LFO TRIG', name: 'LFO Key Trigger', sec: 'LFO', hi: 1, cc: 30, lab: onoff, toggle: true },
     { id: 'tempo-sync', key: 'TEMPO SYNC', name: 'Tempo Sync', sec: 'LFO', hi: 1, cc: 88, lab: onoff, toggle: true },
     // ---- DCO
-    { id: 'osc-range', key: 'OSC RANGE', name: 'Range', sec: 'DCO', hi: 2, cc: 12, q: 1, lab: ["16'", "8'", "4'"] },
+    { id: 'osc-range', key: 'OSC RANGE', name: 'Range', sec: 'DCO', hi: 2, cc: 12, lab: ["16'", "8'", "4'"] },
     { id: 'osc-lfo', key: 'OSC LFO MOD', name: 'LFO', sec: 'DCO', hi: 255, cc: 13 },
     { id: 'pwm', key: 'PWM', name: 'PWM', sec: 'DCO', hi: 255, cc: 14 },
-    { id: 'pwm-src', key: 'PWM SOURCE', name: 'PWM Source', sec: 'DCO', hi: 2, cc: 15, q: 1, lab: ['LFO', 'MAN', 'ENV'] },
+    { id: 'pwm-src', key: 'PWM SOURCE', name: 'PWM Source', sec: 'DCO', hi: 2, cc: 15, lab: ['MAN', 'LFO', 'ENV'] },
     { id: 'sqr', key: 'SQR SW', name: 'Square', sec: 'DCO', hi: 1, cc: 16, lab: onoff, toggle: true },
     { id: 'saw', key: 'SAW SW', name: 'Saw', sec: 'DCO', hi: 1, cc: 17, lab: onoff, toggle: true },
     { id: 'sub-sw', key: 'SUB SW', name: 'Sub', sec: 'DCO', hi: 1, cc: 28, lab: onoff, toggle: true },
@@ -25,19 +25,19 @@
     { id: 'hpf', key: 'HPF', name: 'HPF Freq', sec: 'Filter', hi: 255, cc: 20 },
     { id: 'cutoff', key: 'CUTOFF', name: 'VCF Freq', sec: 'Filter', hi: 255, cc: 74 },
     { id: 'reso', key: 'RESONANCE', name: 'VCF Res', sec: 'Filter', hi: 255, cc: 71 },
-    { id: 'env-pol', key: 'ENV POLARITY', name: 'Env Polarity', sec: 'Filter', hi: 1, cc: 21, q: 1, lab: ['Normal', 'Inverse'] },
+    { id: 'env-pol', key: 'ENV POLARITY', name: 'Env Polarity', sec: 'Filter', hi: 1, cc: 21, lab: ['-ENV', '+ENV'] },
     { id: 'env-mod', key: 'ENV MOD', name: 'Env Depth', sec: 'Filter', hi: 255, cc: 22 },
     { id: 'flt-lfo', key: 'FLT LFO MOD', name: 'LFO', sec: 'Filter', hi: 255, cc: 23 },
     { id: 'flt-kybd', key: 'FLT KEY FOLLOW', name: 'Key Follow', sec: 'Filter', hi: 255, cc: 24 },
     // ---- VCA / ENV
-    { id: 'amp-mode', key: 'AMP MODE', name: 'VCA Mode', sec: 'Env', hi: 1, cc: 25, q: 1, lab: ['GATE', 'ENV'] },
+    { id: 'amp-mode', key: 'AMP MODE', name: 'VCA Mode', sec: 'Env', hi: 1, cc: 25, lab: ['GATE', 'ENV'] },
     { id: 'amp-level', key: 'AMP LEVEL', name: 'VCA Level', sec: 'Env', hi: 255, cc: 26 },
     { id: 'attack', key: 'ATTACK', name: 'Attack', sec: 'Env', hi: 255, cc: 73 },
     { id: 'decay', key: 'DECAY', name: 'Decay', sec: 'Env', hi: 255, cc: 75 },
     { id: 'sustain', key: 'SUSTAIN', name: 'Sustain', sec: 'Env', hi: 255, cc: 27 },
     { id: 'release', key: 'RELEASE', name: 'Release', sec: 'Env', hi: 255, cc: 72 },
     // ---- Effets
-    { id: 'chorus', key: 'CHORUS SW', name: 'Chorus', sec: 'FX', hi: 3, cc: 93, q: 1, lab: ['OFF', 'I', 'II', 'I+II'] },
+    { id: 'chorus', key: 'CHORUS SW', name: 'Chorus', sec: 'FX', hi: 3, cc: 93, lab: ['OFF', 'I', 'II', 'I+II'] },
     { id: 'dly-sw', key: 'DELAY SW', name: 'Delay', sec: 'FX', hi: 1, cc: 89, lab: onoff, toggle: true },
     { id: 'dly-level', key: 'DELAY LEVEL', name: 'Delay Level', sec: 'FX', hi: 15, cc: 91 },
     { id: 'dly-time', key: 'DELAY TIME', name: 'Delay Time', sec: 'FX', hi: 15, cc: 82 },

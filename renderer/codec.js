@@ -24,19 +24,10 @@
   const same = (a, b) => a.name === b.name && PARAMS.every(p => a.v[p.key] === b.v[p.key]);
   const clamp = (p, v) => Math.max(p.lo, Math.min(p.hi, Math.round(v)));
   const labelOf = (p, v) => p.lab ? (p.lab[v - p.lo] !== undefined ? p.lab[v - p.lo] : String(v)) : String(v);
-  // ---- CC (7 bits) : l'echelle 0-255 -> 0-127 perd 1 bit ; les petites plages sont envoyees par zones (a valider sur le synthe : q)
-  function toCC(p, v) {
-    const R = p.hi - p.lo;
-    if (R === 1) return v ? 127 : 0;
-    if (R >= 15) return Math.round((v - p.lo) * 127 / R);
-    return Math.min(127, Math.round((v - p.lo + 0.5) * 128 / (R + 1)));
-  }
-  function fromCC(p, cc) {
-    const R = p.hi - p.lo;
-    if (R === 1) return cc >= 64 ? 1 : 0;
-    if (R >= 15) return p.lo + Math.round(cc * R / 127);
-    return p.lo + Math.min(R, Math.floor(cc * (R + 1) / 128));
-  }
+  // ---- CC (7 bits). Convention du device Max de l'utilisateur (JU06A_1.0.amxd) : les parametres 0-255 passent en 0-127 ;
+  // les petites plages (interrupteurs 0/1, listes, delay 0-15, bend 0-24) sont envoyees telles quelles (valeur brute = valeur du CC).
+  function toCC(p, v) { return p.hi === 255 ? Math.min(127, Math.round(v * 127 / 255)) : v; }
+  function fromCC(p, cc) { return p.hi === 255 ? Math.round(cc * 255 / 127) : cc; }
   const ccMessage = (p, v, ch) => [0xB0 | ch, p.cc, toCC(p, v)];
   root.Codec = { NAME_LEN, parsePatch, serializePatch, clone, same, clamp, labelOf, toCC, fromCC, ccMessage };
 })(typeof window !== 'undefined' ? window : globalThis);
